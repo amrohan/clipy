@@ -9,7 +9,8 @@ namespace clipy.Pages;
 public class MyNotesModel(
     AppDbContext db,
     UserManager<IdentityUser> userManager,
-    IEncryptionService encryptionService)
+    IEncryptionService encryptionService,
+    IFileStorageService storage)
     : PageModel
 {
     public List<NoteViewModel> Notes { get; set; } = [];
@@ -76,6 +77,18 @@ public class MyNotesModel(
 
         if (note != null)
         {
+            if (!string.IsNullOrEmpty(note.FileName))
+            {
+                try
+                {
+                    await storage.DeleteAsync(note.FileName);
+                }
+                catch
+                {
+                    // Ignore storage deletion failures so db clean up still proceeds
+                }
+            }
+
             db.Notes.Remove(note);
             await db.SaveChangesAsync();
         }

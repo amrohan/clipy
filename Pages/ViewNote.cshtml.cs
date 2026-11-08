@@ -1,8 +1,12 @@
+using clipy.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
-public class ViewNoteModel(AppDbContext db, IEncryptionService encryptionService) : PageModel
+public class ViewNoteModel(
+    AppDbContext db,
+    IEncryptionService encryptionService,
+    IFileStorageService storage) : PageModel
 {
 
     public Note? Note { get; set; }
@@ -79,6 +83,12 @@ public class ViewNoteModel(AppDbContext db, IEncryptionService encryptionService
             note.Viewed = true;
             await db.SaveChangesAsync();
             JustViewedDeletableNote = true;
+
+            if (note.IsEncrypted)
+            {
+                note.Content = encryptionService.Decrypt(note.Content);
+            }
+
             Note = note;
         }
         else
@@ -145,6 +155,18 @@ public class ViewNoteModel(AppDbContext db, IEncryptionService encryptionService
 
         if (shouldDelete)
         {
+            if (!string.IsNullOrEmpty(note.FileName))
+            {
+                try
+                {
+                    await storage.DeleteAsync(note.FileName);
+                }
+                catch
+                {
+                    // Ignore storage deletion failures so db clean up still proceeds
+                }
+            }
+
             db.Notes.Remove(note);
             await db.SaveChangesAsync();
             return null;

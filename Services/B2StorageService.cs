@@ -6,30 +6,28 @@ namespace clipy.Services;
 public class B2StorageService : IFileStorageService
 {
     private readonly IAmazonS3 _s3;
-    private readonly IConfiguration _config;
     private readonly string _bucket;
 
     public B2StorageService(IConfiguration config)
     {
-        _config = config;
-        _bucket = _config["B2:BucketName"]!;
+        _bucket = config["B2:BucketName"] ?? string.Empty;
 
         var s3Config = new AmazonS3Config
         {
-            ServiceURL = _config["B2:ServiceUrl"],
+            ServiceURL = config["B2:ServiceUrl"],
             ForcePathStyle = true
         };
 
         _s3 = new AmazonS3Client(
-            _config["B2:KeyId"],
-            _config["B2:ApplicationKey"],
+            config["B2:KeyId"],
+            config["B2:ApplicationKey"],
             s3Config
         );
     }
 
     public async Task<string> UploadAsync(IFormFile file, string fileName)
     {
-        using var stream = file.OpenReadStream();
+        await using var stream = file.OpenReadStream();
 
         var request = new PutObjectRequest
         {
@@ -43,21 +41,16 @@ public class B2StorageService : IFileStorageService
 
         return fileName;
     }
+
     public async Task<Stream> GetFileStreamAsync(string fileName)
     {
         var response = await _s3.GetObjectAsync(_bucket, fileName);
-        Console.WriteLine("fileaccedds ", response.ToString());
-
-        var memoryStream = new MemoryStream();
-        await response.ResponseStream.CopyToAsync(memoryStream);
-        memoryStream.Position = 0;
-
-        return memoryStream;
+        return response.ResponseStream;
     }
 
     public async Task DeleteAsync(string fileName)
     {
+        if (string.IsNullOrWhiteSpace(fileName)) return;
         await _s3.DeleteObjectAsync(_bucket, fileName);
     }
-
 }

@@ -10,8 +10,18 @@ public class RoomHub(IRoomManager rooms) : Hub
 
     public async Task JoinRoom(string roomCode)
     {
-        rooms.Join(Context.ConnectionId, roomCode);
+        var userCount = rooms.Join(Context.ConnectionId, roomCode);
         await Groups.AddToGroupAsync(Context.ConnectionId, roomCode);
+
+        // Send current document text to the new joiner
+        var currentText = rooms.GetText(roomCode);
+        if (!string.IsNullOrEmpty(currentText))
+        {
+            await Clients.Caller.SendAsync("ReceiveMessage", currentText);
+        }
+
+        // Notify room members of updated participant count
+        await Clients.Group(roomCode).SendAsync("UpdateUserCount", userCount);
     }
 
     public bool RoomExists(string roomCode)
@@ -21,6 +31,8 @@ public class RoomHub(IRoomManager rooms) : Hub
 
     public async Task SendMessage(string roomCode, string message)
     {
+        rooms.SetText(roomCode, message);
+
         if (!rooms.CanSendMessage(roomCode, MessageThrottle))
             return;
 
@@ -55,10 +67,13 @@ public class RoomHub(IRoomManager rooms) : Hub
             .SendAsync("ReceiveCursor", position);
     }
 
-
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        rooms.Leave(Context.ConnectionId);
+        var (roomCode, remaining) = rooms.Leave(Context.ConnectionId);
+        if (!string.IsNullOrEmpty(roomCode) && remaining > 0)
+        {
+            await Clients.Group(roomCode).SendAsync("UpdateUserCount", remaining);
+        }
         await base.OnDisconnectedAsync(exception);
     }
 }

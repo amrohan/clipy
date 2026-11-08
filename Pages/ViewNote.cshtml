@@ -7,6 +7,7 @@
 
     var pipeline = new MarkdownPipelineBuilder()
         .UseAdvancedExtensions()
+        .DisableHtml()
         .Build();
 
     var htmlContent = Model.Note != null
@@ -104,7 +105,7 @@
                         @if (Model.Note.FileName != null)
                         {
                             <div class="tooltip" data-tip="Download attached file">
-                                <a asp-page="/Download" asp-route-code="@Model.Note.Code"
+                                <a asp-page="/Download" asp-route-code="@Model.Note.Code" asp-route-p="@Model.SubmittedPassword"
                                    class="btn btn-primary btn-sm">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -118,6 +119,19 @@
                                 </a>
                             </div>
                         }
+
+                        <div class="tooltip" data-tip="Raw text / curl view">
+                            <a href="/raw/@Model.Note.Code@(string.IsNullOrEmpty(Model.SubmittedPassword) ? "" : $"?p={Uri.EscapeDataString(Model.SubmittedPassword)}")" 
+                               target="_blank" class="btn btn-outline btn-sm">
+                                Raw
+                            </a>
+                        </div>
+
+                        <div class="tooltip" data-tip="Show QR Code">
+                            <button type="button" id="qrBtn" class="btn btn-outline btn-sm" onclick="showQrModal()">
+                                QR
+                            </button>
+                        </div>
 
                         <div class="tooltip" data-tip="Download this note">
                             <button id="downloadBtn" class="btn btn-outline btn-sm">
@@ -141,6 +155,25 @@
 
                 </div>
 
+                <!-- QR Modal -->
+                <dialog id="qrModal" class="modal">
+                    <div class="modal-box text-center max-w-xs">
+                        <h3 class="font-bold text-lg mb-3">Scan to Open Note</h3>
+                        <div class="flex justify-center my-4 bg-white p-4 rounded-xl border inline-block mx-auto">
+                            <img id="qrImg" src="" alt="QR Code" class="w-48 h-48 mx-auto" />
+                        </div>
+                        <p class="text-xs text-base-content/70">Scan with phone camera to open on mobile</p>
+                        <div class="modal-action justify-center">
+                            <form method="dialog">
+                                <button class="btn btn-sm">Close</button>
+                            </form>
+                        </div>
+                    </div>
+                    <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                    </form>
+                </dialog>
+
                 @if (Model.JustViewedDeletableNote)
                 {
                     <div class="alert alert-warning mt-3">
@@ -152,9 +185,7 @@
 
                 <!-- Markdown Render -->
                 <div class="mt-6">
-                    <textarea id="rawMarkdown" class="hidden">
-                        @Model.Note.Content
-                    </textarea>
+                    <textarea id="rawMarkdown" class="hidden">@Model.Note.Content</textarea>
                     <article id="noteContent" class="markdown max-w-none">
 
                         @Html.Raw(htmlContent)
@@ -241,6 +272,15 @@
 @section Scripts
 {
     <script>
+        function showQrModal() {
+            const qrModal = document.getElementById("qrModal");
+            const qrImg = document.getElementById("qrImg");
+            if (qrModal && qrImg) {
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(window.location.href)}`;
+                qrModal.showModal();
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
 
             const copyBtn = document.getElementById("copyBtn");
@@ -295,7 +335,7 @@
             if (downloadBtn) {
                 downloadBtn.addEventListener("click", () => {
 
-                    const text = noteContent.innerText;
+                    const text = getContent();
 
                     const blob = new Blob([text], {type: "text/plain;charset=utf-8"});
                     const url = URL.createObjectURL(blob);

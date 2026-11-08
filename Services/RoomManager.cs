@@ -10,20 +10,32 @@ public class RoomManager : IRoomManager
     public bool Exists(string roomCode)
         => _rooms.ContainsKey(roomCode);
 
-    public void Join(string connectionId, string roomCode)
+    public int Join(string connectionId, string roomCode)
     {
         _connectionRoom[connectionId] = roomCode;
+        var room = _rooms.GetOrAdd(roomCode, _ => new RoomState());
+        var count = Interlocked.Increment(ref room.ConnectionCount);
         Touch(roomCode);
+        return count;
     }
 
-    public void Leave(string connectionId)
+    public (string? roomCode, int remainingConnections) Leave(string connectionId)
     {
         if (_connectionRoom.TryRemove(connectionId, out var roomCode))
         {
-            var room = _rooms.GetOrAdd(roomCode, _ => new RoomState());
-            if (Interlocked.Decrement(ref room.ConnectionCount) <= 0)
-                _rooms.TryRemove(roomCode, out _);
+            if (_rooms.TryGetValue(roomCode, out var room))
+            {
+                var remaining = Interlocked.Decrement(ref room.ConnectionCount);
+                if (remaining <= 0)
+                {
+                    _rooms.TryRemove(roomCode, out _);
+                    return (roomCode, 0);
+                }
+                return (roomCode, remaining);
+            }
+            return (roomCode, 0);
         }
+        return (null, 0);
     }
 
     public void Touch(string roomCode)
@@ -53,6 +65,23 @@ public class RoomManager : IRoomManager
             room.LastActivityUtc = now;
             return true;
         }
+    }
+
+    public string GetText(string roomCode)
+    {
+        return _rooms.TryGetValue(roomCode, out var room) ? room.CurrentText : string.Empty;
+    }
+
+    public void SetText(string roomCode, string text)
+    {
+        var room = _rooms.GetOrAdd(roomCode, _ => new RoomState());
+        room.CurrentText = text;
+        Touch(roomCode);
+    }
+
+    public int GetConnectionCount(string roomCode)
+    {
+        return _rooms.TryGetValue(roomCode, out var room) ? room.ConnectionCount : 0;
     }
 
     public IEnumerable<string> GetExpiredRooms(TimeSpan expiry)

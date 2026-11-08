@@ -45,6 +45,8 @@ Clipy is built to be:
 - Delete-after-first-view
 - Optional file attachment
 - Clean shareable links
+- QR Code generation for instant mobile access
+- CLI / curl friendly raw endpoint: `curl https://clipy.app/raw/{code}`
 
 Notes are encrypted before storage and decrypted only when accessed.
 
@@ -54,10 +56,10 @@ Notes are encrypted before storage and decrypted only when accessed.
 
 Notes can include a file.
 
-- Stored in a private Backblaze B2 bucket
+- Stored in Backblaze B2 (or automatic local storage fallback for development)
 - Never exposed directly
-- Downloaded through the backend
-- Deleted when the note expires (if configured)
+- Downloaded through the backend with expiration & password validation
+- Automatically purged when notes expire or are deleted
 
 Designed for temporary sharing — not permanent storage.
 

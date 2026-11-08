@@ -10,17 +10,32 @@ public class DownloadModel(
     IFileStorageService storage
 ) : PageModel
 {
-    public async Task<IActionResult> OnGetAsync(string code)
+    public async Task<IActionResult> OnGetAsync(string code, [FromQuery] string? p = null)
     {
+        if (string.IsNullOrWhiteSpace(code))
+            return NotFound();
+
         var note = await db.Notes
             .AsNoTracking()
-            .FirstOrDefaultAsync(n => n.Code == code);
+            .FirstOrDefaultAsync(n => n.Code.ToLower() == code.ToLower() && n.IsActive);
 
         if (note == null || string.IsNullOrEmpty(note.FileName))
             return NotFound();
 
-        var stream = await storage.GetFileStreamAsync(note.FileName);
+        // Check expiration
+        if (note.ExpiryDateUtc.HasValue && note.ExpiryDateUtc <= DateTime.UtcNow)
+            return NotFound("This note has expired.");
 
-        return File(stream, "application/octet-stream", note.OriginalFileName);
+        // Check password protection
+        if (!string.IsNullOrEmpty(note.Password))
+        {
+            if (string.IsNullOrEmpty(p) || !BCrypt.Net.BCrypt.Verify(p, note.Password))
+            {
+                return RedirectToPage("/ViewNote", new { code });
+            }
+        }
+
+        var stream = await storage.GetFileStreamAsync(note.FileName);
+        return File(stream, "application/octet-stream", note.OriginalFileName ?? "download");
     }
 }

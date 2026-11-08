@@ -60,6 +60,13 @@ connection.on("UserStoppedTyping", () => {
     if (typingHint) typingHint.hidden = true;
 });
 
+connection.on("UpdateUserCount", count => {
+    const badge = document.getElementById("userCountBadge");
+    if (badge) {
+        badge.innerText = `${count} online`;
+    }
+});
+
 connection.on("RoomExpired", () => {
     alert("⏳ Room expired after 5 minutes of inactivity");
     exitRoom();

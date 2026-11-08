@@ -35,6 +35,9 @@ fastlane/test_output
 # Other
 *.log
 *.swp
+.local/
+Library/
+App_Data/
 # .NET build output
 bin/
 obj/
