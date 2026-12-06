@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Clipy - Secure Notes & Live Rooms";
@@ -10,32 +10,32 @@
     <div
         class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[900px] bg-primary/10 blur-[140px] rounded-full -z-10"></div>
 
-    <main class="max-w-6xl mx-auto px-6">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6">
 
         <!-- HERO -->
-        <section class="text-center pt-24 pb-28">
+        <section class="text-center pt-12 pb-16 sm:pt-24 sm:pb-28">
 
-            <h1 class="text-5xl md:text-6xl font-bold tracking-tight">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
                 Share Text
                 <span class="text-primary">Securely</span>
             </h1>
 
-            <p class="mt-6 text-lg text-base-content/70 max-w-2xl mx-auto leading-relaxed">
+            <p class="mt-4 sm:mt-6 text-base sm:text-lg text-base-content/70 max-w-2xl mx-auto leading-relaxed">
                 Create secure notes or collaborate in live rooms instantly.
                 No login. No tracking. Just simple and private sharing.
             </p>
 
-            <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
+            <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
 
-                <a href="/AddNote" class="btn btn-primary btn-base  px-8">
+                <a href="/AddNote" class="btn btn-primary btn-base px-8">
                     Create Secure Note
                 </a>
 
-                <a href="/Room" class="btn btn-neutral btn-base  px-8">
+                <a href="/Room" class="btn btn-neutral btn-base px-8">
                     Start Live Room
                 </a>
 
-                <a href="/ViewNote" class="btn  btn-base  px-8">
+                <a href="/ViewNote" class="btn btn-base px-8">
                     View Note
                 </a>
 
@@ -45,9 +45,9 @@
 
 
         <!-- FEATURES -->
-        <section class="py-20 border-t border-base-content/10">
+        <section class="py-12 sm:py-20 border-t border-base-content/10">
 
-            <div class="text-center mb-14">
+            <div class="text-center mb-10 sm:mb-14">
 
                 <h2 class="text-3xl font-bold">
                     What You Can Do
@@ -109,9 +109,9 @@
 
 
         <!-- HOW IT WORKS -->
-        <section class="py-20 border-t border-base-content/10">
+        <section class="py-12 sm:py-20 border-t border-base-content/10">
 
-            <div class="text-center mb-14">
+            <div class="text-center mb-10 sm:mb-14">
 
                 <h2 class="text-3xl font-bold">
                     How Clipy Works
@@ -172,9 +172,9 @@
 
 
         <!-- CALL TO ACTION -->
-        <section class="py-20">
+        <section class="py-12 sm:py-20">
 
-            <div class="rounded-2xl border border-primary/20 bg-primary/5 text-center p-12">
+            <div class="rounded-2xl border border-primary/20 bg-primary/5 text-center p-6 sm:p-12">
 
                 <h2 class="text-3xl font-bold mb-4">
                     Start Sharing Instantly

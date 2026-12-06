@@ -4,7 +4,7 @@
     ViewData["Title"] = "Add Note";
 }
 
-<div class="max-w-6xl mx-auto p-4">
+<div class="max-w-4xl mx-auto p-3 sm:p-6">
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
@@ -15,15 +15,15 @@
 
     @if (Model.NoteUrl != null)
     {
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body">
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+            <div class="card-body p-4 sm:p-6">
 
                 <h2 class="card-title">Note Created</h2>
-                <p class="text-base-content/70">
+                <p class="text-base-content/70 text-sm">
                     Your secure note URL is ready to share.
                 </p>
 
-                <div class="relative mt-4">
+                <div class="relative mt-4 min-w-0">
 
                     <div class="flex justify-end mb-2">
                         <button id="copyBtn" class="btn btn-sm btn-outline">
@@ -31,14 +31,12 @@
                         </button>
                     </div>
 
-                    <div class="mockup-code">
-                        <pre><code id="noteContent">@Model.NoteUrl.Trim()</code></pre>
+                    <div class="mockup-code max-w-full overflow-x-auto">
+                        <pre><code id="noteContent" class="break-all whitespace-pre-wrap sm:whitespace-pre">@Model.NoteUrl.Trim()</code></pre>
                     </div>
-                    <div class="h-20 flex items-center justify-end">
-                        <a asp-page="/AddNote">
-                            <button class="btn btn-sm btn-primary">
-                                Create new note
-                            </button>
+                    <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+                        <a asp-page="/AddNote" class="btn btn-sm btn-primary">
+                            Create new note
                         </a>
                     </div>
 
@@ -47,7 +45,7 @@
             </div>
         </div>
 
-        <div id="shareMenu" class="fixed bottom-6 left-1/2 -translate-x-1/2 hidden">
+        <div id="shareMenu" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
             <button id="shareBtn" class="btn btn-primary btn-wide shadow-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -62,12 +60,12 @@
     }
     else
     {
-        <div class="card bg-base-100 border border-base-300">
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
 
-            <div class="card-body">
+            <div class="card-body p-4 sm:p-6">
                 <h2 class="card-title">Create Secure Note</h2>
 
-                <p class="text-base-content/70">
+                <p class="text-base-content/70 text-sm">
                     Write a note and share it securely. No accounts required.
                 </p>
 
@@ -75,7 +73,7 @@
 
                     <fieldset class="fieldset">
                         <legend class="fieldset-legend">Note Content</legend>
-                        <div id="editor" class="min-h-[350px]"></div>
+                        <div id="editor" class="min-h-[260px] sm:min-h-[350px]"></div>
                         <textarea id="NoteContent" name="NoteContent"
                                   class="absolute opacity-0 pointer-events-none h-0 w-0">@Model.NoteContent</textarea>
                         <span asp-validation-for="NoteContent" class="text-error text-sm"></span>

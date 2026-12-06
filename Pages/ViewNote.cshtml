@@ -15,11 +15,11 @@
         : "";
 }
 
-<div class="max-w-6xl mx-auto p-4 min-h-[70dvh]">
+<div class="max-w-4xl mx-auto p-3 sm:p-6 min-h-[70dvh]">
     @if (Model.RequiresPassword)
     {
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body">
+        <div class="card bg-base-100 border border-base-300 shadow-sm max-w-xl mx-auto">
+            <div class="card-body p-4 sm:p-6">
 
                 <h2 class="card-title">Password Required</h2>
 
@@ -60,8 +60,8 @@
 
     else if (Model.ShowConfirmation)
     {
-        <div class="card bg-base-100 border border-base-300">
-            <div class="card-body">
+        <div class="card bg-base-100 border border-base-300 shadow-sm max-w-xl mx-auto">
+            <div class="card-body p-4 sm:p-6">
 
                 <h2 class="card-title">Confirm View</h2>
 
@@ -92,15 +92,15 @@
 
     else if (Model.Note != null)
     {
-        <div class="card bg-base-100 border border-base-300">
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
 
-            <div class="card-body">
+            <div class="card-body p-4 sm:p-6">
 
-                <div class="flex justify-between items-center w-full flex-wrap gap-4">
+                <div class="flex justify-between items-center w-full flex-wrap gap-3">
 
                     <h2 class="card-title">Shared Note</h2>
 
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
 
                         @if (Model.Note.FileName != null)
                         {
@@ -159,7 +159,7 @@
                 <dialog id="qrModal" class="modal">
                     <div class="modal-box text-center max-w-xs">
                         <h3 class="font-bold text-lg mb-3">Scan to Open Note</h3>
-                        <div class="flex justify-center my-4 bg-white p-4 rounded-xl border inline-block mx-auto">
+                        <div class="flex justify-center my-4 bg-white p-4 rounded-xl border mx-auto w-fit">
                             <img id="qrImg" src="" alt="QR Code" class="w-48 h-48 mx-auto" />
                         </div>
                         <p class="text-xs text-base-content/70">Scan with phone camera to open on mobile</p>
@@ -201,9 +201,9 @@
 
     else
     {
-        <div class="card bg-base-100 border border-base-300">
+        <div class="card bg-base-100 border border-base-300 shadow-sm max-w-xl mx-auto">
 
-            <div class="card-body">
+            <div class="card-body p-4 sm:p-6">
 
                 <h2 class="card-title">Find Your Note</h2>
 

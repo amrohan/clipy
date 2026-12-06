@@ -14,6 +14,8 @@ const roomView = document.getElementById("roomView");
 const activeRoom = document.getElementById("activeRoom");
 const input = document.getElementById("input");
 const copyBtn = document.getElementById("copyBtn");
+const copyRoomBtn = document.getElementById("copyRoomBtn");
+const downloadBtn = document.getElementById("downloadBtn");
 const roomInput = document.getElementById("roomCode");
 const validHelper = document.getElementById("valid-helper");
 const typingHint = document.getElementById("typing-indicator");
@@ -77,6 +79,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
         await connection.start();
+        const params = new URLSearchParams(window.location.search);
+        const queryCode = params.get("code")?.trim().toUpperCase();
+        if (queryCode) {
+            if (roomInput) roomInput.value = queryCode;
+            await joinRoom(queryCode);
+        }
     } catch (err) {
         console.error("SignalR connection failed", err);
     }
@@ -215,8 +223,9 @@ async function addToClipboard() {
         }
 
         if (copyBtn) {
+            const original = copyBtn.innerText;
             copyBtn.innerText = "Copied!";
-            setTimeout(() => copyBtn.innerText = "Copy", 1000);
+            setTimeout(() => copyBtn.innerText = original, 1200);
         }
 
     } catch (err) {
@@ -227,4 +236,48 @@ async function addToClipboard() {
 
 copyBtn?.addEventListener("click", addToClipboard);
 
+copyRoomBtn?.addEventListener("click", async () => {
+    if (!roomCode) return;
+    const url = `${window.location.origin}/Room?code=${encodeURIComponent(roomCode)}`;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+        } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = url;
+            textarea.style.position = "fixed";
+            textarea.style.left = "-9999px";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            textarea.remove();
+        }
+        const original = copyRoomBtn.innerText;
+        copyRoomBtn.innerText = "Copied!";
+        setTimeout(() => copyRoomBtn.innerText = original, 1200);
+    } catch (err) {
+        console.error("Copy link failed", err);
+    }
+});
+
+downloadBtn?.addEventListener("click", () => {
+    if (!input) return;
+    const blob = new Blob([input.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clipy-room-${roomCode || "note"}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+});
+
 roomInput?.addEventListener("input", clearValidation);
+roomInput?.addEventListener("keydown", async e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        const code = getCode();
+        if (code) await joinRoom(code);
+    }
+});

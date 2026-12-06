@@ -4,13 +4,13 @@
     ViewData["Title"] = "Live Room — Clipy";
 }
 
-<div class="max-w-6xl mx-auto p-4">
+<div class="max-w-4xl mx-auto p-3 sm:p-6">
 
-    <section id="joinView">
+    <section id="joinView" class="max-w-xl mx-auto">
 
-        <div class="card bg-base-100 border border-base-300 shadow">
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
 
-            <div class="card-body">
+            <div class="card-body p-4 sm:p-6">
 
                 <h2 class="card-title">Join or Create Room</h2>
                 <p class="text-sm opacity-70">
@@ -69,7 +69,7 @@
                         <span id="userCountBadge" class="badge badge-sm badge-neutral">1 online</span>
                     </div>
 
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
 
                         <button id="copyRoomBtn" class="btn btn-xs btn-outline">
                             Copy Link
@@ -94,14 +94,13 @@
 
                 <!-- EDITOR -->
 
-                <div class="p-4 space-y-2">
+                <div class="p-3 sm:p-4 space-y-2">
 
-<textarea
-    id="input"
-    rows="12"
-    class="textarea textarea-bordered w-full font-mono text-sm"
-    placeholder="Start typing… everyone in the room sees changes instantly">
-</textarea>
+                    <textarea
+                        id="input"
+                        rows="10"
+                        class="textarea textarea-bordered w-full font-mono text-sm min-h-[240px] sm:min-h-[340px]"
+                        placeholder="Start typing… everyone in the room sees changes instantly"></textarea>
 
                     <!-- Remote Cursor Indicator -->
                     <div id="cursorOverlay" class="text-primary text-xs hidden">
@@ -134,9 +133,5 @@
 </div>
 
 @section Scripts {
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
-
     <script src="~/js/room.js"></script>
-
 }

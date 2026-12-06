@@ -1,6 +1,7 @@
 using clipy.DTOs;
 using clipy.Hubs;
 using clipy.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddSignalR();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=clipy.db"));
@@ -36,6 +44,37 @@ else
 }
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
+
+var publicUrlConfig = app.Configuration["PublicUrl"];
+if (!app.Environment.IsDevelopment() && Uri.TryCreate(publicUrlConfig, UriKind.Absolute, out var publicUri))
+{
+    app.Use(async (context, next) =>
+    {
+        var reqHost = context.Request.Host.Host;
+        var isLocal = string.IsNullOrEmpty(reqHost) ||
+                      reqHost.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+                      reqHost == "127.0.0.1" ||
+                      reqHost == "0.0.0.0" ||
+                      reqHost == "::1";
+
+        if (isLocal)
+        {
+            context.Request.Scheme = publicUri.Scheme;
+            context.Request.Host = publicUri.IsDefaultPort
+                ? new HostString(publicUri.Host)
+                : new HostString(publicUri.Host, publicUri.Port);
+        }
+        else if (reqHost.Equals(publicUri.Host, StringComparison.OrdinalIgnoreCase) &&
+                 publicUri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+        {
+            context.Request.Scheme = "https";
+        }
+
+        await next();
+    });
+}
 
 using (var scope = app.Services.CreateScope())
 {
